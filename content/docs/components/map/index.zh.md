@@ -87,12 +87,46 @@ params:
 - `subdomains` 在 `tiles` 使用 `{s}` 时覆盖 Leaflet 默认的 `abc`（例如 `abcd` 或 `"01234567"`）。纯数字要加引号：YAML 会把不加引号的 `01234567` 读成数值，构建随之告警并改用 Leaflet 的默认值。
 - `max_zoom` 是 1 到 22 的整数，默认 19。
 - `loading` 可选 `lazy`（默认：地图位于屏幕内、视口下方 320px 以内，或位于阅读位置上方任意处时加载）或 `click`（先显示按钮，列出地图可能请求的全部瓦片域名，包括 `dark_tiles`，`{s}` 写作 `*`；读者点击后才发瓦片请求；键盘焦点仍在按钮上时，加载成功后移到地图，失败时移到首个坐标链接）。
-- 写了 `enable: true` 却缺少有效的 `tiles` 或 `attribution` 时，构建告警，地图保持关闭。这样，一份没写完的配置不会把读者引向你尚未同意其条款的服务；围栏照常渲染地点列表。
+- 写了 `enable: true` 却缺少有效的 `tiles`（或 [`protomaps.url`](#protomaps)）或 `attribution` 时，构建告警，地图保持关闭。这样，一份没写完的配置不会把读者引向你尚未同意其条款的服务；围栏照常渲染地点列表。
 - `tiles`、`dark_tiles`、`attribution_url` 与 `subdomains` 的首尾空白会被去掉。未知键会告警并被忽略，`maxZoom` 这类驼峰写法也一样（Hugo 会把它转成小写），请写 `max_zoom`。
 
 按访问量选择服务。OpenStreetMap 基金会的[瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)允许在附带版权链接署名的前提下少量使用其标准瓦片；访问量大的站点应改用带域名限制密钥的商业瓦片服务，或自建瓦片服务。写在瓦片 URL 里的密钥对每位读者都可见，所以必须把它限制在你自己的域名上。
 
 每次瓦片请求都会把读者的 IP 地址和正在查看的区域发给瓦片服务。只有开启了地图的站点才会发出这些请求。默认的 `lazy` 加载在地图接近视口时开始请求；读者从链接直接打开靠后的小节时，上方的所有地图会立即加载，正在读的文字就不会在稍后被推下去。如果读者同意之前不允许发出任何瓦片请求，请设为 `loading: click`，点击按钮之前什么都不请求。无论哪种方式，如果站点有隐私声明，请把这家服务写进去。
+
+### 矢量底图（Protomaps） {#protomaps}
+
+[Protomaps](https://protomaps.com/) 以矢量瓦片提供 OpenStreetMap 底图：同一份数据由读者浏览器绘制成浅色或深色样式，注记使用读者的语言。用 `protomaps.url` 代替 `tiles`：
+
+```yaml {title="hugo.yml — Protomaps API"}
+params:
+  map:
+    enable: true
+    attribution: "Protomaps © OpenStreetMap"
+    attribution_url: https://www.openstreetmap.org/copyright
+    protomaps:
+      url: https://api.protomaps.com/tiles/v4/{z}/{x}/{y}.mvt?key=YOUR_DOMAIN_RESTRICTED_KEY
+```
+
+```yaml {title="hugo.yml — 自建 PMTiles 文件"}
+params:
+  map:
+    enable: true
+    attribution: "Protomaps © OpenStreetMap"
+    attribution_url: https://www.openstreetmap.org/copyright
+    protomaps:
+      url: https://maps.your-domain.example/basemap.pmtiles
+      flavor: grayscale
+      dark_flavor: black
+```
+
+- `url` 是 `https://` 地址：路径以 `.pmtiles` 结尾时按 [PMTiles](https://docs.protomaps.com/pmtiles/) 文件读取，使用 HTTP Range 请求，对象存储或 CDN 上的一个静态文件就能提供整张地图；其他地址按模板处理，只能使用 `{z}`、`{x}`、`{y}` 三个占位符，且不能出现在主机名中。PMTiles 文件所在主机须允许跨域 Range 请求（CORS 暴露 `Range` 与 `ETag`）。
+- `flavor`（默认 `light`）与 `dark_flavor`（默认 `dark`）可选 `light`、`dark`、`white`、`grayscale`、`black`。地图随配色模式切换样式；两者设为同一个值则保持一种样式，深色模式下与浅色栅格瓦片一样做温和降亮。
+- `lang` 指定注记语言，如 `en`、`ja`、`zh-Hant`。留空时使用站点语言，中文写作 `zh-Hans` 或 `zh-Hant`；没有该语言名称的地点显示当地名称。
+- `max_data_zoom`（默认 15，即 Protomaps 构建的层级）是瓦片包含的最大缩放级别；超过它时地图放大显示该级数据，直到 `max_zoom`。
+- `protomaps.url` 取代 `tiles`、`dark_tiles` 与 `subdomains`；两者同时设置时告警并使用 Protomaps。`attribution` 仍然必填。
+
+渲染器 protomaps-leaflet 只在设置了 `protomaps.url` 的站点发布，并在 Leaflet 之后加载，因此标记、弹窗、键盘操作与 `loading: click` 的行为与栅格瓦片一致。瓦片通过 `fetch` 而不是图片请求获取，配置[内容安全策略](/zh/docs/admin/deploy/)时要注意这一点。
 
 ## 地点字段 {#places}
 
@@ -195,12 +229,12 @@ params:
 
 ## 交互地图 {#interactive}
 
-- 主题自带 Leaflet 1.9.4。只有含地图的页面才引用它的样式表，脚本在第一张地图需要挂载时才加载：地图位于屏幕内、视口下方 320px 以内，或位于阅读位置上方（设为 `loading: click` 时则点击按钮后才加载）。
+- 主题自带 Leaflet 1.9.4。只有含地图的页面才引用它的样式表，脚本在第一张地图需要挂载时才加载：地图位于屏幕内、视口下方 320px 以内，或位于阅读位置上方（设为 `loading: click` 时则点击按钮后才加载）。设置了 [`protomaps.url`](#protomaps) 的站点还会紧接着 Leaflet 加载 protomaps-leaflet 5.1.0。
 - 滚轮缩放默认关闭；在触屏设备上单指滑动会继续滚动页面，不会把读者困在地图里。读者可以用双指捏合平移和缩放、缩放按钮、鼠标或触控笔拖拽，或键盘操作（先聚焦地图，再用方向键和 <kbd>+</kbd> / <kbd>-</kbd>；焦点位于地图内时全站单键快捷键会自动让位）。
 - 用指针或 <kbd>Enter</kbd> 选中标记点，或点击下方列表中的地点条目，都会平移地图并打开对应弹窗。用 <kbd>Enter</kbd> 打开的弹窗会获得焦点，接下来就能依次到达其中的链接和关闭按钮；按 <kbd>Escape</kbd> 或关闭按钮关闭弹窗后，焦点交回标记点。
-- 深色模式下，站点配置了 `dark_tiles` 时地图改用它，读者切换配色时随之切回；没有配置时仅对浅色瓦片做温和降亮，不对地图图像做反色。`dark_tiles` 的请求全部失败时，地图改用降亮后的浅色瓦片。
+- 深色模式下，站点配置了 `dark_tiles` 时地图改用它，读者切换配色时随之切回；没有配置时仅对浅色瓦片做温和降亮，不对地图图像做反色。`dark_tiles` 的请求全部失败时，地图改用降亮后的浅色瓦片。Protomaps 底图以同样方式在 `flavor` 与 `dark_flavor` 之间切换。
 - 地图随容器尺寸变化重新计算大小与视野，标签页切换显示、折叠内容展开时也一样，且不会为未打开的标签页提前请求瓦片。
-- 脚本或浅色瓦片全部加载失败时，画布自动隐藏，地点列表依然完好。
+- 脚本（Leaflet 或 protomaps-leaflet）或浅色瓦片全部加载失败时，画布自动隐藏，地点列表依然完好。
 
 列表始终留在地图下方，既是可点击定位的交互图例，也是无障碍的替代内容；宽屏上它排成两栏。
 
@@ -256,6 +290,11 @@ params:
 | `params.map.subdomains` | 字符串 | — | 可选的 `{s}` 子域名字符集，写成带引号的字符串（如 `abcd`、`"01234567"`）；留空时沿用 Leaflet 的 `abc` |
 | `params.map.max_zoom` | 整数 | `19` | 1 到 22 |
 | `params.map.loading` | `lazy` \| `click` | `lazy` | `lazy` 位于阅读位置、其附近或其上方时挂载；`click` 点击按钮后再加载 |
+| `params.map.protomaps.url` | URL | — | 可选的 `https://` `.pmtiles` 文件或 `{z}/{x}/{y}` 矢量瓦片模板；取代 `tiles` |
+| `params.map.protomaps.flavor` | 字符串 | `light` | `light`、`dark`、`white`、`grayscale` 或 `black` |
+| `params.map.protomaps.dark_flavor` | 字符串 | `dark` | 深色模式下的样式；与 `flavor` 相同则保持一种样式 |
+| `params.map.protomaps.lang` | 语言标签 | 站点语言 | 注记语言，如 `en`、`zh-Hant` |
+| `params.map.protomaps.max_data_zoom` | 整数 | `15` | 1 到 22；瓦片包含的最大缩放级别 |
 {.fields meta="type default"}
 
 ## 限制与常见问题 {#limits}

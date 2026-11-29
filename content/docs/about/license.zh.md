@@ -48,7 +48,7 @@ OINK 由 PGSTY 维护。感谢 [@imbajin](https://github.com/imbajin) 报告并�
 
 浏览器需要的资源全部提交在主题仓库的 `assets/third_party/` 与 `static/webfonts/` 下，无需 npm 步骤，构建时也不下载任何东西；以 Hugo Module 方式解析主题时仍需要 Go 与可用的模块来源。`VENDOR.json` 是这批资源的机器可读清单，逐项记录名称、固定版本、来源 URL、许可证文件路径，以及每个选取产物的 SHA-256；清单还为两棵资源目录各记录一个整体校验值。
 
-下表与 [OINK v1.8.0 清单](https://github.com/pgsty/oink/blob/v1.8.0/VENDOR.json)一致（`VENDOR.json` 生成于 2026-11-28，schema 1，共 26 项）。版本随主题发布而变化，**请以所固定主题版本的清单为准**。全部来源都是 npm registry（`https://registry.npmjs.org/…`）。
+下表与 [OINK `main` 分支清单](https://github.com/pgsty/oink/blob/main/VENDOR.json)一致（`VENDOR.json` 生成于 2026-11-29，schema 1，共 27 项；v1.8.0 为 26 项）。版本随主题发布而变化，**请以所固定主题版本的清单为准**。全部来源都是 npm registry（`https://registry.npmjs.org/…`）。
 
 | 项目                               | 版本     | 许可证                        | 在主题里做什么                             |
 |------------------------------------|----------|-------------------------------|--------------------------------------------|
@@ -78,6 +78,7 @@ OINK 由 PGSTY 维护。感谢 [@imbajin](https://github.com/imbajin) 报告并�
 | @markmap/render                    | 1.1.1    | MIT                           | 思维导图（SVG 渲染器）                     |
 | @markmap/view                      | 1.1.1    | MIT                           | 思维导图（交互视图）                       |
 | @markmap/plugin-math               | 1.1.1    | MIT                           | 思维导图公式渲染（MathJax）                |
+| protomaps-leaflet                  | 5.1.0    | BSD-3-Clause AND ISC AND MIT  | 矢量底图（经 `params.map.protomaps` 显式启用） |
 {.wide .expand}
 
 各许可证原文都放在 `assets/third_party/` 下对应资源的旁边，例如 `assets/third_party/bootstrap/LICENSE` 与 `assets/third_party/katex/LICENSE`；Mermaid 附带上游的 `THIRD_PARTY_NOTICES`。Swagger UI、ReDoc 与 ECharts 还保留了各自的 `NOTICE` 或随包依赖声明。`@viz-js/viz` 3.31.0 内含 Graphviz 16.1.0（**EPL-2.0**，替代原 EPL-1.0）与 Expat 2.8.5（MIT），它们的许可声明与上游源码链接随脚本存放在 `assets/third_party/plantuml/`。Markmap 1.1.1 的各个 scoped 包把内嵌的全部子包（含 MathJax 与 D3 原语）列在 `assets/third_party/markmap/PACKAGES.json` 与 `LICENSES.txt` 中。1.5.1 及更早版本随附的以下包已不再分发：Bootstrap 的 JavaScript bundle、`@popperjs/core`、`lunr`（连同 `assets/js/third_party/` 目录），以及旧版 Markmap 0.18、独立 D3、highlight.js 与 WebFontLoader；移除经过见 [1.6.0 发布说明](/zh/release/1.6.0/#leaner-runtime)。

@@ -407,7 +407,7 @@ Mermaid、KaTeX、ECharts、Infographic、Asciinema、Swagger UI 与 Redoc 会�
 | `params.drawio.drawio_server` | string | | Draw.io 编辑器地址；`enable` 为 true 时必填 |
 | `params.video_embeds` | list | `[]` | 读者点击视频卡片后可就地加载播放器的平台（`youtube`、`bilibili`、`vimeo`）；留空时卡片只链接到平台，见[视频](/zh/docs/components/video/#platforms) |
 | `params.map` | boolean 或 map | 关闭 | 在 `map` 地点列表上方显示交互地图，见[地图](/zh/docs/components/map/) |
-| `params.map.enable` | boolean | false | 启用交互地图；需要同时配置 `tiles` 与 `attribution` |
+| `params.map.enable` | boolean | false | 启用交互地图；需要同时配置 `tiles`（或 `protomaps.url`）与 `attribution` |
 | `params.map.tiles` | string | | 含 `{z}`、`{x}`、`{y}` 的 HTTPS 瓦片模板（支持 `{s}`、`{r}` 与 `{-y}`；其他占位符会告警，该模板被忽略）。主题不指定任何服务；启用时必填 |
 | `params.map.attribution` | string | | 瓦片服务要求的纯文本署名；启用时必填 |
 | `params.map.attribution_url` | string | | 可选的 `https://` 链接，将署名渲染为可点击超链接 |
@@ -415,6 +415,11 @@ Mermaid、KaTeX、ECharts、Infographic、Asciinema、Swagger UI 与 Redoc 会�
 | `params.map.subdomains` | string | | 可选的 `{s}` 子域名字符集，写成带引号的字符串（如 `abcd`、`"01234567"`）；留空时沿用 Leaflet 的 `abc` |
 | `params.map.max_zoom` | integer | 19 | 最大缩放级别，1–22 |
 | `params.map.loading` | `lazy` \| `click` | `lazy` | 接近视口加载（`lazy`）或点击按钮后加载（`click`） |
+| `params.map.protomaps.url` | string | | 可选，用 Protomaps 绘制的 HTTPS `.pmtiles` 文件或 `{z}/{x}/{y}` 矢量瓦片模板；取代 `tiles`，见[矢量底图](/zh/docs/components/map/#protomaps) |
+| `params.map.protomaps.flavor` | string | `light` | `light`、`dark`、`white`、`grayscale` 或 `black` |
+| `params.map.protomaps.dark_flavor` | string | `dark` | 深色模式下的样式；与 `flavor` 相同则保持一种样式 |
+| `params.map.protomaps.lang` | string | 站点语言 | 注记语言标签，如 `en`、`zh-Hant` |
+| `params.map.protomaps.max_data_zoom` | integer | 15 | 矢量瓦片包含的最大缩放级别，1–22 |
 | `params.highlight_classes` | boolean | true | 语法高亮输出 Chroma class；设为 `false` 回到 Hugo 的行内样式 |
 | `params.ui.code_copy` | boolean | true | 代码块的复制按钮；设为 `false` 全站去掉，围栏自己写的 `copy=` 仍然优先 |
 | `params.ui.rich_copy` | boolean | true | 正文选区粘贴到富文本编辑器时的排版 HTML 复制，可按页或经 cascade 覆盖，见[复制到富文本编辑器](/zh/docs/customize/print/#typeset-copy) |
@@ -527,7 +532,8 @@ hugo --printPathWarnings
 | `invalid params.ui.section_index … (allowed: list \| cards)` | 栏目首页样式拼错 |
 | `invalid params.offline_search_index` | 索引范围只有 `title`、`heading`、`summary`、`content` |
 | `params.drawio.enable requires an explicit params.drawio.drawio_server` | 开了 Draw.io 却没给编辑器地址 |
-| `params.map.enable requires params.map.tiles … and params.map.attribution` | 开了地图却没有配齐瓦片服务 |
+| `params.map.enable requires params.map.tiles … and params.map.attribution` | 开了地图却没有配齐瓦片服务（`tiles` 或 `protomaps.url`，以及 `attribution`） |
+| `params.map.protomaps.url must be a .pmtiles archive or a template with {z}, {x} and {y}` | 矢量瓦片地址既不是 `.pmtiles` 文件也不是瓦片模板 |
 | `params.map.tiles may use only the {s}, {z}, {x}, {y}, {-y} and {r} placeholders` | 模板里有 `{apikey}` 这类无值可填的占位符；请把密钥直接写进 URL |
 | `params.video_embeds must be a list of platforms` | 写成了单个字符串或布尔值 |
 | `params.search.algolia requires explicit appId, apiKey, and indexName` | Algolia 三项缺了一项 |

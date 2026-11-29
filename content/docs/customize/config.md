@@ -489,7 +489,7 @@ you choose. PlantUML renders in the reader's browser unless you set
 | `params.drawio.drawio_server` | string | | Address of the Draw.io editor. Required when `enable` is true |
 | `params.video_embeds` | list | `[]` | Platforms (`youtube`, `bilibili`, `vimeo`) whose player loads in place after a reader clicks a video card. Empty: cards only link out. See [Video](/docs/components/video/#platforms) |
 | `params.map` | boolean or map | disabled | Interactive maps above `map` place lists. See [Map](/docs/components/map/) |
-| `params.map.enable` | boolean | false | Turns on interactive maps; needs `tiles` and `attribution` |
+| `params.map.enable` | boolean | false | Turns on interactive maps; needs `tiles` (or `protomaps.url`) and `attribution` |
 | `params.map.tiles` | string | | HTTPS tile template with `{z}`, `{x}` and `{y}` (`{s}`, `{r}` and `{-y}` allowed; any other placeholder warns and the template is ignored). The theme names no tile service; required when enabled |
 | `params.map.attribution` | string | | The plain-text attribution the tile service requires. Required when enabled |
 | `params.map.attribution_url` | string | | Optional `https://` URL turning `attribution` into a clickable link |
@@ -497,6 +497,11 @@ you choose. PlantUML renders in the reader's browser unless you set
 | `params.map.subdomains` | string | | Optional `{s}` subdomain characters as a quoted string (e.g. `abcd`, `"01234567"`); empty uses Leaflet's `abc` |
 | `params.map.max_zoom` | integer | 19 | Highest zoom level, 1–22 |
 | `params.map.loading` | `lazy` \| `click` | `lazy` | Mount near viewport (`lazy`) or wait for a reader click (`click`) |
+| `params.map.protomaps.url` | string | | Optional HTTPS `.pmtiles` archive or `{z}/{x}/{y}` vector-tile template drawn with Protomaps; replaces `tiles`. See [Vector basemap](/docs/components/map/#protomaps) |
+| `params.map.protomaps.flavor` | string | `light` | `light`, `dark`, `white`, `grayscale` or `black` |
+| `params.map.protomaps.dark_flavor` | string | `dark` | Flavor in dark mode; the same as `flavor` keeps one look |
+| `params.map.protomaps.lang` | string | site language | Label language tag, such as `en` or `zh-Hant` |
+| `params.map.protomaps.max_data_zoom` | integer | 15 | Deepest zoom the vector tiles hold, 1–22 |
 | `params.highlight_classes` | boolean | true | Emits Chroma classes for syntax highlighting; `false` returns to Hugo's inline styles |
 | `params.ui.code_copy` | boolean | true | Copy button on code blocks. `false` removes it site-wide; a fence's own `copy=` still wins |
 | `params.ui.rich_copy` | boolean | true | Typeset HTML copy for article prose selections pasted into rich-text editors; overridable per page or cascade. See [Copying into rich-text editors](/docs/customize/print/#typeset-copy) |
@@ -629,7 +634,8 @@ read each `WARN` line; these are the common ones:
 | `invalid params.ui.section_index … (allowed: list \| cards)` | A misspelled section index style |
 | `invalid params.offline_search_index` | The scopes are `title`, `heading`, `summary` and `content` |
 | `params.drawio.enable requires an explicit params.drawio.drawio_server` | Draw.io is enabled without an editor address |
-| `params.map.enable requires params.map.tiles … and params.map.attribution` | Maps are enabled without a complete tile service |
+| `params.map.enable requires params.map.tiles … and params.map.attribution` | Maps are enabled without a complete tile service (`tiles` or `protomaps.url`, plus `attribution`) |
+| `params.map.protomaps.url must be a .pmtiles archive or a template with {z}, {x} and {y}` | The vector-tile URL is neither an archive nor a tile template |
 | `params.map.tiles may use only the {s}, {z}, {x}, {y}, {-y} and {r} placeholders` | The template has a placeholder such as `{apikey}` that nothing fills; write the key into the URL |
 | `params.video_embeds must be a list of platforms` | Written as a single string or a boolean |
 | `params.search.algolia requires explicit appId, apiKey, and indexName` | One of the three Algolia values is missing |
