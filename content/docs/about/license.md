@@ -69,8 +69,8 @@ file path and the SHA-256 of every selected artifact, and the manifest adds an
 aggregate checksum for each of the two asset trees.
 
 The table matches the
-[OINK v1.8.0 manifest](https://github.com/pgsty/oink/blob/v1.8.0/VENDOR.json)
-(`VENDOR.json` generated 2026-11-28, schema 1, 26 entries). Versions change
+[OINK manifest on `main`](https://github.com/pgsty/oink/blob/main/VENDOR.json)
+(`VENDOR.json` generated 2026-11-29, schema 1, 27 entries; v1.8.0 has 26). Versions change
 with each theme release, so **use the manifest from your pinned theme version**.
 Every source is the npm registry (`https://registry.npmjs.org/…`).
 
@@ -102,6 +102,7 @@ Every source is the npm registry (`https://registry.npmjs.org/…`).
 | @markmap/render                    | 1.1.1    | MIT                           | Mind maps (SVG renderer)                  |
 | @markmap/view                      | 1.1.1    | MIT                           | Mind maps (interactive view)              |
 | @markmap/plugin-math               | 1.1.1    | MIT                           | Mind map formula rendering (MathJax)      |
+| protomaps-leaflet                  | 5.1.0    | BSD-3-Clause AND ISC AND MIT  | Vector basemaps (opt-in via `params.map.protomaps`) |
 {.wide .expand}
 
 Each license text sits beside its asset under `assets/third_party/`, for

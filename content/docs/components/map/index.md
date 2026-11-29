@@ -118,7 +118,7 @@ params:
   (show a button naming every tile host the map may contact, `dark_tiles`
   included and `{s}` written as `*`, and send no tile requests until clicked;
   if the button still holds focus, it moves to the map on success or the first coordinate link on failure).
-- `enable: true` without a valid `tiles` and an `attribution` warns and leaves
+- `enable: true` without a valid `tiles` (or [`protomaps.url`](#protomaps)) and an `attribution` warns and leaves
   maps off, so a half-finished configuration never sends readers to a service
   you have not agreed to. Fences keep rendering their lists.
 - Surrounding whitespace in `tiles`, `dark_tiles`, `attribution_url` and
@@ -140,6 +140,57 @@ opens a link to a later section loads every map above it at once, so the text
 being read is not pushed down later. If no tile request may happen before the
 reader agrees, set `loading: click`: nothing is requested until the button is
 pressed. Either way, mention the service in your privacy notice if you have one.
+
+### Vector basemap (Protomaps) {#protomaps}
+
+[Protomaps](https://protomaps.com/) serves an OpenStreetMap basemap as vector
+tiles: one source that the reader's browser draws in a light or dark look,
+with labels in the reader's language. Set `protomaps.url` instead of `tiles`:
+
+```yaml {title="hugo.yml — Protomaps API"}
+params:
+  map:
+    enable: true
+    attribution: "Protomaps © OpenStreetMap"
+    attribution_url: https://www.openstreetmap.org/copyright
+    protomaps:
+      url: https://api.protomaps.com/tiles/v4/{z}/{x}/{y}.mvt?key=YOUR_DOMAIN_RESTRICTED_KEY
+```
+
+```yaml {title="hugo.yml — self-hosted PMTiles archive"}
+params:
+  map:
+    enable: true
+    attribution: "Protomaps © OpenStreetMap"
+    attribution_url: https://www.openstreetmap.org/copyright
+    protomaps:
+      url: https://maps.your-domain.example/basemap.pmtiles
+      flavor: grayscale
+      dark_flavor: black
+```
+
+- `url` is an `https://` URL: a path ending in `.pmtiles` is read as a
+  [PMTiles](https://docs.protomaps.com/pmtiles/) archive with HTTP range
+  requests, so one static file on object storage or a CDN serves the whole map;
+  anything else is a template with `{z}`, `{x}` and `{y}`, the only
+  placeholders, which may not appear in the host. The archive host must allow
+  cross-origin range requests (CORS exposing `Range` and `ETag`).
+- `flavor` (default `light`) and `dark_flavor` (default `dark`) pick one of
+  `light`, `dark`, `white`, `grayscale` or `black`. The map switches flavor
+  with the color scheme; set both to the same flavor to keep one look, which
+  is then dimmed in dark mode like light raster tiles.
+- `lang` chooses the label language, such as `en`, `ja` or `zh-Hant`. Blank
+  uses the site language, with Chinese written as `zh-Hans` or `zh-Hant`;
+  places without a name in that language show their local name.
+- `max_data_zoom` (default 15, the depth of Protomaps builds) is the deepest
+  zoom the tiles hold; the map keeps zooming to `max_zoom` by enlarging it.
+- `protomaps.url` replaces `tiles`, `dark_tiles` and `subdomains`; setting both
+  warns and uses Protomaps. `attribution` is still required.
+
+The renderer, protomaps-leaflet, is published only on sites that set
+`protomaps.url` and loads after Leaflet, so markers, popups, keyboard use and
+`loading: click` work as they do with raster tiles. Tiles are fetched with
+`fetch`, not as images, which matters for a [Content Security Policy](/docs/admin/deploy/).
 
 ## Place fields {#places}
 
@@ -272,7 +323,9 @@ else, warn and keep the default.
 - The theme bundles Leaflet 1.9.4. Only pages with a map link its stylesheet,
   and the script loads when the first map is due: on screen, within 320px
   below the viewport, or anywhere above the reading position (or when the
-  reader clicks the load button under `loading: click`).
+  reader clicks the load button under `loading: click`). A site with
+  [`protomaps.url`](#protomaps) also gets protomaps-leaflet 5.1.0, loaded
+  right after Leaflet.
 - Scroll-wheel zoom is off, and on touchscreens single-finger swipes keep
   scrolling the page instead of trapping the reader inside the map. Readers
   pan and zoom with two-finger pinch, the zoom buttons, a mouse or pen drag, or the
@@ -287,9 +340,10 @@ else, warn and keep the default.
   and switches back when the reader changes the color scheme; without
   `dark_tiles`, light tiles are gently dimmed without inverting map colors.
   If every `dark_tiles` request fails, the map keeps the dimmed light tiles.
+  A Protomaps basemap switches between `flavor` and `dark_flavor` the same way.
 - The map resizes and frames with its container, including when a tab panel is
   shown or a disclosure opens, without fetching tiles for hidden tabs ahead of time.
-- If Leaflet or all light tiles fail to load, the canvas hides and the list remains.
+- If Leaflet (or protomaps-leaflet) or all light tiles fail to load, the canvas hides and the list remains.
 
 The list stays under the map as its interactive legend and accessible
 alternative, and it uses two columns on wide screens.
@@ -359,6 +413,11 @@ Site parameters (`hugo.yml`):
 | `params.map.subdomains` | string | — | Optional `{s}` subdomain characters as a quoted string (e.g. `abcd`, `"01234567"`); empty uses Leaflet's `abc` |
 | `params.map.max_zoom` | whole number | `19` | 1 to 22 |
 | `params.map.loading` | `lazy` \| `click` | `lazy` | `lazy` mounts on, near or above the reading position; `click` waits for a reader click |
+| `params.map.protomaps.url` | URL | — | Optional `https://` `.pmtiles` archive or `{z}/{x}/{y}` vector-tile template; replaces `tiles` |
+| `params.map.protomaps.flavor` | string | `light` | `light`, `dark`, `white`, `grayscale` or `black` |
+| `params.map.protomaps.dark_flavor` | string | `dark` | Flavor in dark mode; the same as `flavor` keeps one look |
+| `params.map.protomaps.lang` | language tag | site language | Label language, such as `en` or `zh-Hant` |
+| `params.map.protomaps.max_data_zoom` | whole number | `15` | 1 to 22; the deepest zoom the tiles hold |
 {.fields meta="type default"}
 
 ## Limits {#limits}
