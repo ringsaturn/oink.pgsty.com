@@ -20,7 +20,7 @@ env:
   # OINK_THEME_REF repository variable names another branch or tag.
   GOWORK: off
   HUGO_MODULE_WORKSPACE: off
-  OINK_THEME_REF: ${{ vars.OINK_THEME_REF || 'main' }}
+  OINK_THEME_REF: landing-capabilities-highlight
 
 jobs:
   # One matrix entry per Playwright suite. The `name` values are the published
@@ -101,7 +101,7 @@ jobs:
       - name: Check out the theme under test
         run: |
           git clone --quiet --depth 1 --branch "$OINK_THEME_REF" \
-            https://github.com/pgsty/oink.git "$RUNNER_TEMP/oink"
+            https://github.com/ringsaturn/oink.git "$RUNNER_TEMP/oink"
           git -C "$RUNNER_TEMP/oink" log -1 --format='Theme under test: %H %s'
           echo "HUGO_MODULE_REPLACEMENTS=github.com/pgsty/oink -> $RUNNER_TEMP/oink" >> "$GITHUB_ENV"
       - name: Install pinned npm
