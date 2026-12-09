@@ -3,7 +3,7 @@ title: Maps
 linkTitle: Maps
 description: List places in a `map` fence to get a numbered place list in HTML, Print and RSS, plus an interactive map once the site names a tile service.
 weight: 290
-search_keywords: [map, maps, places, markers, route, popup, OpenStreetMap, Leaflet, tiles, coordinates, WGS 84, travel, Beijing]
+search_keywords: [map, maps, places, markers, route, popup, box, rectangle, polygon, area, OpenStreetMap, Leaflet, tiles, coordinates, WGS 84, travel, Beijing]
 ---
 
 A map fence suits places that belong together in an order: the stops of a
@@ -318,6 +318,58 @@ followed by `px`, `rem`, `em`, `vh` or `vw`. A percentage has no height to
 resolve against and a zero height leaves nothing to see, so both, like anything
 else, warn and keep the default.
 
+## Boxes and polygons {#areas}
+
+An entry can mark an area instead of a point: `box` takes its four sides and
+`polygon` a list of `[lat, lng]` vertices, in the same latitude-first order as
+the `lat` and `lng` keys (GeoJSON writes `[lng, lat]`). An entry has exactly one
+of `lat`/`lng`, `box` and `polygon`, and keeps `text` and `link`.
+
+````markdown {title="Source"}
+```map {caption="Beijing: the old city and two parks (rough outlines)"}
+- name: Second Ring Road
+  box: {south: 39.865, west: 116.345, north: 39.95, east: 116.44}
+  text: Roughly the old city walls.
+- name: Beihai Park
+  polygon: [[39.933, 116.381], [39.933, 116.39], [39.921, 116.39], [39.921, 116.381]]
+- name: Temple of Heaven
+  polygon: [[39.888, 116.399], [39.888, 116.418], [39.876, 116.418], [39.872, 116.41], [39.876, 116.399]]
+- name: Forbidden City
+  lat: 39.9159
+  lng: 116.3908
+```
+````
+
+```map {caption="Beijing: the old city and two parks (rough outlines)"}
+- name: Second Ring Road
+  box: {south: 39.865, west: 116.345, north: 39.95, east: 116.44}
+  text: Roughly the old city walls.
+- name: Beihai Park
+  polygon: [[39.933, 116.381], [39.933, 116.39], [39.921, 116.39], [39.921, 116.381]]
+- name: Temple of Heaven
+  polygon: [[39.888, 116.399], [39.888, 116.418], [39.876, 116.418], [39.872, 116.41], [39.876, 116.399]]
+- name: Forbidden City
+  lat: 39.9159
+  lng: 116.3908
+```
+
+- The map draws each outline in the accent color, with a numbered marker at
+  its center, the middle of a box or the centroid of a polygon, so the list and
+  the markers still match. Clicking the area or the marker opens the same popup.
+  The centroid of a strongly concave polygon can fall outside it.
+- The list shows the extent as `south, west – north, east`, linked to that
+  extent on openstreetmap.org (outlined there for a box).
+- A polygon needs three or more vertices; a last vertex that repeats the first
+  is optional. Its edges are straight lines in longitude and latitude, the way
+  the map draws them.
+- A box whose `west` is greater than its `east` crosses the antimeridian, as
+  does a polygon edge that spans more than 180° of longitude.
+- Areas frame the map with their outlines, so a single area fills the view
+  instead of opening at zoom 15. `route=true` joins only the point places.
+- An entry with more than one geometry, a box with a missing, out-of-range or
+  inverted side, and a polygon with a bad vertex, fewer than three vertices or
+  no area warn and are skipped.
+
 ## The interactive map {#interactive}
 
 - The theme bundles Leaflet 1.9.4. Only pages with a map link its stylesheet,
@@ -376,8 +428,10 @@ Place fields:
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | plain text | — | Required. The list entry and the popup title |
-| `lat` | number | — | Required. WGS 84 latitude, −90 to 90 |
-| `lng` | number | — | Required. WGS 84 longitude, −180 to 180 |
+| `lat` | number | — | WGS 84 latitude, −90 to 90; required with `lng` unless the entry has `box` or `polygon` |
+| `lng` | number | — | WGS 84 longitude, −180 to 180 |
+| `box` | mapping | — | `{south, west, north, east}` in degrees; `west` greater than `east` crosses the antimeridian |
+| `polygon` | list | — | Three or more `[lat, lng]` vertices |
 | `text` | plain text | — | A note under the name and in the popup |
 | `image` | image source | — | Page resource / global resource / static path / remote URL; local rasters are resized |
 | `link` | URL | — | Links the name; a same-page `#anchor` is typical |
@@ -425,6 +479,8 @@ Site parameters (`hugo.yml`):
 - Coordinates are WGS 84 only; markers on GCJ-02 or BD-09 tiles appear offset.
 - Routes connect places directly in coordinate space and do not wrap across
   the antimeridian.
+- Areas are boxes and polygons written in the fence: there are no holes,
+  multi-part shapes, circles or GeoJSON files.
 - There are no GPX or GeoJSON tracks, no marker clustering, search or
   geocoding, and no custom marker icons.
 - Markers are not read from photo GPS metadata; write the coordinates.
